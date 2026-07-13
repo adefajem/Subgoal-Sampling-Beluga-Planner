@@ -459,3 +459,464 @@ class Problem:
         # of racks used at any time by pretending every jig is unscheduled.
         """
         
+        self.printing = printing
+
+        # open the problem file and load the data
+        self.name = filename
+        file = open(filename, 'r')
+        data = json.load(file)
+        file.close()
+
+        # build the jigtypes dictionary
+        self.jigtypes = {}
+        for (t,tv) in data['jig_types'].items():
+            # retrieve the jigs of that type
+            jigs = []
+            for (j,jv) in data['jigs'].items():
+                if jv['type'] == tv['name']:
+                    jigs.append(jv['name'])
+            self.jigtypes[tv['name']] = JigType(tv['name'],tv['size_empty'], \
+                                                tv['size_loaded'],set(jigs))
+
+        # build the jigs dictionnary
+        self.jigs = {}
+        for (j,jv) in data['jigs'].items():
+            # retrieve the jig current location -- either a rack or a flight
+            loc = None
+            for rv in data['racks']:
+                if jv['name'] in rv['jigs']:
+                    loc = rv['name']
+                    break
+            if loc is None:
+                for fv in data['flights']:
+                    if jv['name'] in fv['incoming']:
+                        loc = fv['name']
+                        break
+            self.jigs[jv['name']] = Jig(jv['name'],jv['type'],loc,jv['empty'])
+
+        # build the racks dictionnary
+        self.racks = {}
+        for r in data['racks']:
+            self.racks[r['name']] = Rack(r['name'],r['size'],copy.deepcopy(r['jigs']))
+
+        # build the trailers dictionnary
+        self.trailers = {}
+        for t in data['trailers_beluga']:
+            self.trailers[t['name']] = Trailer(t['name'],'beluga',None)
+        for t in data['trailers_factory']:
+            self.trailers[t['name']] = Trailer(t['name'],'factory',None)
+
+        # build the hangars dictionnary
+        self.hangars = {}
+        for h in data['hangars']:
+            self.hangars[h] = Hangar(h,None)
+
+        # build the lines dictionnary
+        self.lines = {}
+        for l in data['production_lines']:
+            self.lines[l['name']] = Line(l['name'],l['schedule'],[])
+            
+        # build the flights dictionnary, and the flight order
+        self.flights = {}
+        self.flight_order = []
+        self.current_flight_index = 0
+        processing = True
+        for f in data['flights']:
+            self.flights[f['name']] = Flight(f['name'],f['incoming'],f['outgoing'],
+                                             processing)
+            self.flight_order.append(f['name'])
+            processing = False
+
+        # compute the last variables
+        self.max_unscheduled_racks = len(self.racks) - min_free_racks
+        if self.max_unscheduled_racks < 0:
+            return(Error)
+        self.print_indent = 0        
+
+        # initialises the list of scheduled jigs on each rack
+        scheduled_jigs = []
+        for line in self.lines.values():
+            scheduled_jigs = scheduled_jigs+line.schedule
+        for jig in self.jigs.values():
+            if min_applies_to_unscheduled_racks_only:
+                if jig.name not in scheduled_jigs and not jig.empty:   
+                    jig.unscheduled = True
+            # otherwise all jigs are considered as unscheduled,
+            # hence all racks count to determine the free racks limit.
+            else:
+                jig.unscheduled = True
+                
+        # initialises the badness and unscheduled jigs of the racks
+        for rack in self.racks.values():
+            rack.badness = self.initial_badness(rack)
+            for j in rack.jigs:
+                if self.jigs[j].unscheduled:
+                    rack.unscheduled_jigs.append(j)
+
+    def __str__(self):
+        """Return a string representation of a problem for debugging purposes
+        __str__: -> str
+        result:
+        - a string listing the features of the Problem
+        """
+        st = "============================ PROBLEM: "+ self.name +"\n"
+        st+="max_finally occupied_racks: "+str(self.max_unscheduled_racks)+"\n"
+        st+="nb_unscheduled_racks: "+str(self.nb_unscheduled_racks())+"\n"
+        st+= "============================ JIG TYPES\n"
+        for t in self.jigtypes.values():
+            st+= str(t)+'\n'
+        st+="============================ JIGS\n"
+        for j in self.jigs.values():
+            st+= str(j)+'\n'
+        st+="============================ RACKS\n"
+        for r in self.racks.values():
+            st+= str(r)+'\n'
+        st+="============================ TRAILERS\n"
+        for t in self.trailers.values():
+            st+= str(t)+'\n'
+        st+="============================ HANGARS\n"
+        for h in self.hangars.values():
+            st+= str(h)+'\n'
+        st+="============================ LINES\n"
+        for l in self.lines.values():
+            st+= str(l)+'\n'
+        st+="============================ FLIGHTS\n"
+        for f in self.flights.values():
+            st+= str(f)+'\n'
+        return(st)
+
+    def current_flight(self):
+        """Return the currently processed flight, in any, and None otherwise
+        current_flight: -> Flight
+        result:
+        - a Flight that is currently processed, and None if all flights have been processed
+        """
+        if self.current_flight_index < len(self.flight_order):
+            return(self.flights[self.flight_order[self.current_flight_index]])
+        else:
+            return(None)
+
+    def last_flight(self):
+        """Return True iff the currently processed flight is the last flight in the problem
+        current_flight: -> bool
+        result:
+        - a bool saying whether the currently processed flight is the last one to process
+        """
+        return(self.current_flight_index == len(self.flight_order)-1)
+    
+    def set_min_free_racks(self, m: int):
+        """Set the minimum number of (unscheduled) racks that must be free at any time to m
+        set_min_free_racks: int -> NoneType
+        parameters:
+        - m: number of racks that need to be free at the end
+        changes
+        - change max_scheduled_racks in accordance to m
+        - raises an Error exception if the max is negative or already exceeded
+        """
+        self.max_unscheduled_racks = len(self.racks) - m
+        if self.max_unscheduled_racks < 0 or \
+           self.nb_unscheduled_racks() > self.max_unscheduled_racks:
+            raise Error()
+
+    def nb_unscheduled_racks(self):
+        """Return the current number of un scheduled racks
+        nb_unscheduled_racks: -> int
+        result:
+        - int representing the current number of racks containing jigs marked as "unscheduled"
+        """
+        return(len([urack for urack in self.racks.values() if urack.unscheduled_jigs]))        
+
+    def within_unscheduled_racks_limit(self,jig: Jig,rack: Rack):
+        """Return true iff adding a jig to a rack would not violate the unscheduled rack limit
+        within_unscheduled_racks_limit: Jig x Rack -> bool
+        parameters:
+        - jig: Jig that we're considering moving
+        - rack: Rack we're considering adding the jig to
+        result:
+        - a boolean stating whether the addition would violate the limit
+        """
+        if not jig.unscheduled:
+            return True
+        elif rack.unscheduled_jigs:
+            return True
+        else:
+            return(self.nb_unscheduled_racks()+1 <= self.max_unscheduled_racks)
+           
+    ##========================================================================================
+    # This part of the code is buggy and is not used. It aims to estimate the badness of a 
+    # configuration. It is buggy as the badness of a rack sometimes becomes negative
+    ##========================================================================================
+
+    # says whether in the goal, j1 comes before j2, after j2, or neither
+    def relationship(self,j1: str,j2: str):
+        """Says whether a jig comes before or after another in a line delivery order, or 
+           whether they are not in the same production line schedule.
+        relationship: str x str -> str
+        parameters:
+        - j1, j2: two jig names
+        result:
+        - 'before' if there is a line schedule in which j1 comes before j2
+        - 'after' if there is a line schedule in which j1 comes after j2
+        - None otherwise
+        """
+        for line in self.lines.values():
+            if (j1 in line.schedule) and (j2 in line.schedule):
+                if line.schedule.index(j1) < line.schedule.index(j2):
+                    return('before')
+                else:
+                    return('after')
+        return(None)
+    
+    def badness_of_adding(self,j1: str,rackjigs: list[str],side: str):
+        """Return the badness of adding jig named j1 to rack containing rackjigs
+        badness_of_adding: str x list[str] -> int
+        parameters:
+        - j1: name of jig we're considering to add to a rack
+        - rackjigs: sequence of jig names already present on the rack
+        - side: side at which the jig would be added
+        result:
+        - nb. jigs that would need to move out of the way for j1 to get to its next destination
+        """
+        if self.jigs[j1].empty:
+            if side == 'beluga':
+                # an empty jig added on the Beluga side could directly be loaded to a flight
+                return(0)
+            else:
+                # all non-empty jigs would need to be delivered to the factory or move out of
+                # the way before j1 can be be loaded onto a flight
+                return(len([j2 for j2 in rackjigs if not self.jigs[j2].empty]))
+        else:
+            if side == 'beluga':
+                return(len([j2 for j2 in rackjigs \
+                            if (self.jigs[j2].empty or (self.relationship(j1,j2)=='before'))]))
+            else:
+                return(len([j2 for j2 in rackjigs if self.relationship(j2,j1) =='before']))
+
+    def initial_badness(self,rack: Rack):
+        reconstructed_rack = []
+        badness = 1  # to avoid division by zero later on
+        for j in rack.jigs:
+            badness += self.badness_of_adding(j,reconstructed_rack,'factory')
+            reconstructed_rack.append(j)
+        return(badness)
+
+    def average_badness(self):
+        return(sum(map(lambda rack: rack.badness, self.racks.values()))/len(self.racks))
+
+    def average_badness_after_adding(self,jig: Jig,rack: Rack,side: str):
+        return(self.average_badness()+self.badness_of_adding(jig.name,rack.jigs,side)/len(self.racks))
+
+    def average_badness_after_removing(self,jig: Jig,rack: Rack,side: str):
+        return(self.average_badness()-self.badness_of_adding(jig.name,rack.jigs,side)/len(self.racks))
+
+    ##========================================================================================
+    # End of Badness part
+    ##========================================================================================
+
+    def print_step(self, step: str):
+        """Print a plan step with the current indentation.
+        print_step: str -> NoneType
+        parameters:
+        - step: string describing the current plan step
+        """
+        space = " "*self.print_indent*4
+        print(space+step)
+    
+    def load_beluga(self, jig: Jig, flight: Flight, trailer: Trailer):
+        """Execute action of loading a jig on a trailer to a flight and return the action name
+        load_beluga: Jig x Flight x Trailer -> NoneType
+        parameters:
+        - jig: jig to load
+        - trailer: trailer the jig is currently on
+        - flight: flight it needs to be loaded onto        
+        changes:
+        - change the location of the jig
+        - raise inapplicable if the action if not applicable
+        * trailer needs to contain the jig and need to be on the beluga side
+        * jig type must be the next one needing loading and must be empty
+        * flight needs to be the one processed
+        """
+        if (jig.name in self.jigs.keys()) and \
+           (flight.name in self.flights.keys()) and \
+           (trailer.name in self.trailers.keys()) and \
+           (trailer.side == 'beluga') and \
+           (jig.loc == trailer.name) and \
+           jig.empty and \
+           (flight.next_loading_operation() == jig.type) and \
+           (flight.processing == True):
+            jig.loc = flight.name
+            trailer.content = None
+            flight.nb_out += 1
+        else: raise Inapplicable()
+
+    def unload_beluga(self, jig: Jig, flight: Flight, trailer: Trailer):
+        """Execute action of unloading a jig from a flight to a trailer and retuurn action name
+        unload_beluga: Jig x Flight x Trailer -> NoneType
+        parameters:
+        - jig: jig to load
+        - flight: flight it needs to be unloaded from
+        - trailer: trailer the jig needs to be loaded onto
+        changes:
+        - change the location of the jig
+        - raise inapplicable if the action if not applicable
+        * trailer needs to be empty and on the beluga side
+        * jig needs to be the next one to need unloading
+        * flight needs to be the one processed
+        """
+        if (jig.name in self.jigs.keys()) and \
+           (flight.name in self.flights.keys()) and \
+           (trailer.name in self.trailers.keys()) and \
+           (trailer.side == 'beluga') and \
+           (jig.loc == flight.name) and \
+           (trailer.content == None) and \
+           (flight.next_unloading_operation() == jig.name) and \
+           (flight.processing == True):
+            jig.loc = trailer.name
+            trailer.content = jig.name
+            flight.nb_in +=1
+        else: raise Inapplicable()
+
+    def get_from_hangar(self, jig: Jig, hangar: Hangar, trailer: Trailer):
+        """Execute the action of getting a jig from the hangar and return the action name
+        get_from_hangar: Jig x Hangar x Trailer -> NoneType
+        parameters:
+        - jig: jig to get
+        - hangar: hangar it needs to be retrieved from
+        - trailer: trailer the jig needs to be loaded onto
+        changes:
+        - change the location of the jig
+        - raise inapplicable if the action if not applicable
+        * trailer needs to be empty and on the factory side
+        * jig needs to be in the hangar
+        """
+        if (jig.name in self.jigs.keys()) and \
+           (hangar.name in self.hangars.keys()) and \
+           (trailer.name in self.trailers.keys()) and \
+           (trailer.side == 'factory') and \
+           (jig.loc == hangar.name) and \
+           (trailer.content == None):
+            jig.loc = trailer.name
+            trailer.content = jig.name
+            hangar.content = None
+        else: raise Inapplicable()
+
+    def deliver_to_hangar(self, jig: Jig, hangar: Hangar, trailer: Trailer, line: Line):
+        """Execute action of delivering a jig to a hangar / line and return the action name
+        deliver_to_hangar: Jig x Hangar x Trailer x Line-> NoneType
+        parameters:
+        - jig: jig to deliver
+        - hangar: hangar it needs to be delivered to
+        - trailer: trailer the jig is on
+        - line: production line needing the jig
+        changes:
+        - change location and status (empty) of the jig, and list of deliveries to the line
+        - raise inapplicable if the action if not applicable
+        * trailer needs to be on the factory side
+        * jig needs to be non empty and on the trailer 
+        * the line must be needing this as the next jig
+        * the hangar needs to be empty
+        """
+        if (jig.name in self.jigs.keys()) and \
+           (hangar.name in self.hangars.keys()) and \
+           (trailer.name in self.trailers.keys()) and \
+           (trailer.side == 'factory') and \
+           (line.name in self.lines.keys())  and \
+           (jig.loc == trailer.name) and \
+           (not jig.empty) and (hangar.content == None) and \
+           (line.next_undelivered_jig() == jig.name):
+            trailer.content = None
+            jig.empty = True
+            jig.loc = hangar.name
+            hangar.content = jig.name
+            line.delivered.append(jig.name)
+        else: raise Inapplicable()
+
+    def put_down_rack(self, jig: Jig, trailer: Trailer, rack: Rack, side: str):
+        """Execute the action of putting down a jig on a rack and return the action name
+        put_down_rack: Jig x Trailer x Rack x str-> NoneType
+        parameters:
+        - jig: jig to move        
+        - trailer: trailer the jig is on
+        - rack: rack on which to put the jig
+        - side: side at which the trailer is
+        changes:
+        - change the location of the jig
+        - raise inapplicable if the action is not applicable
+        * trailer needs to be on the specified side
+        * jig needs to be on the trailer
+        * the rack must have sufficient capacity
+        * any free rack limit must be enforced
+        """
+        if (jig.name in self.jigs.keys()) and \
+           (trailer.name in self.trailers.keys()) and \
+           (trailer.side == side) and \
+           (jig.loc == trailer.name) and \
+           (jig.actual_size(self) <= rack.free_space(self)) and \
+           self.within_unscheduled_racks_limit(jig, rack):
+            jig.loc = rack.name
+            trailer.content = None
+            rack.badness += self.badness_of_adding(jig.name, rack.jigs, side)
+            rack.add_at_side(side, jig.name)
+            if jig.unscheduled:
+                rack.unscheduled_jigs.append(jig.name)
+        else:
+            raise Inapplicable()
+
+    def pick_up_rack(self,jig: Jig,trailer: Trailer,rack: Rack,side: str):
+        """Execute the action of picking a jig from a rack and return the action name
+        pick_up_rack: Jig x Trailer x Rack x str-> NoneType
+        parameters:
+        - jig: jig to move        
+        - trailer: trailer the jig must be loaded on
+        - rack: rack on which the jig is
+        - side: side at which the trailer is
+        result:
+        - a string containing the action name
+        changes:
+        - change the location of the jig
+        - raise inapplicable if the action if not applicable
+        * trailer must be empty and needs to be on the specified side
+        * jig needs to be at this side's extremity of the rack
+        """
+        if (jig.name in self.jigs.keys()) and \
+           (trailer.name in self.trailers.keys()) and \
+           (trailer.side == side) and \
+           (jig.loc == rack.name) and \
+           (trailer.content == None) and \
+           (rack.jig_at_side(side) == jig.name):
+            jig.loc = trailer.name
+            trailer.content = jig.name
+            rack.remove_at_side(side,jig.name)
+            rack.badness -= self.badness_of_adding(jig.name,rack.jigs,side)
+            if jig.unscheduled:
+                rack.unscheduled_jigs.remove(jig.name)
+        else: raise Inapplicable()
+
+    def switch_to_next_beluga(self):
+        """Execute action of switching to a new flight and return action name or None if there
+           is no next flight
+        switch_to_next_flight-> NoneType
+        changes:
+        - updates current flight and mark the next flight, if any, as processed
+        - raise inapplicable if the action if not applicable
+        * the current flight must have been unloaded and loaded
+        """
+        current_flight = self.flights[self.flight_order[self.current_flight_index]]
+        if current_flight.processing and current_flight.next_unloading_operation() is None and current_flight.next_loading_operation() is None:
+            current_flight.processing = False
+            self.current_flight_index +=1
+        else:
+            raise Inapplicable()
+        if self.current_flight_index < len(self.flight_order):
+            next_flight = self.flights[self.flight_order[self.current_flight_index]]
+            next_flight.processing = True
+
+    def score(self,plan: list[str],alpha: float = config.alpha, beta:float = config.beta):
+        """Return the competition score of a valid plan
+        score:  list[str] x Problem x float x float -> float
+        result: 
+        - e^(-alpha |plan|/|jigs|)*e^(-beta |racks|/(|free racks|+1))
+        """
+        nb_free_racks = len([rack for rack in self.racks.values() if not rack.jigs])
+        return(math.exp(-alpha*(len(plan))/len(self.jigs)-beta*len(self.racks)/(nb_free_racks+1)))
+
