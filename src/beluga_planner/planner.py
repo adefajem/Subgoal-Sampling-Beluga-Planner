@@ -1,7 +1,7 @@
 """
 Created January 2025
 
-@author: thiebaux 
+@author: thiebaux
 """
 import copy
 import json as JS
@@ -12,30 +12,30 @@ import random
 from .exceptions import *
 from .problem import Problem, Action
 from .config import config
+        
 
-
-class Planner:
-    def __init__(self, problem: Problem):
+class Planner:    
+    def __init__(self,problem: Problem):
         """Create a Beluga Planner
         __init__: Problem x bool -> Planner
         parameters:
         - problem: Problem to solve
         """
         self.problem = problem
-
+        
     def next_undelivered_jigs(self):
-        """Return the list the jigs that are next in line to be delivered
-        next_undelivered_jigs: -> list[Jig]
+        """Return the list the jigs that are next in line to be deliverd
+        next_undelivered_jigs:  -> list[Jig]
         result:
-        - a jig list representting the jigs that are next to be delivered to the various lines
+        - a Jig list representing the jigs that are next to be delivered on the various lines
         """
         next = []
         for line in self.problem.lines.values():
             jig_name = line.next_undelivered_jig()
             if jig_name is not None:
-                next.append((line, self.problem.jigs[jig_name]))
+                next.append((line,self.problem.jigs[jig_name]))
         return(next)
-    
+
     ##========================================================================================
     # Each of these functions returns a list of action names. An action name being in this 
     # list means that this action will help progressing a jig with certain properties towards
@@ -70,7 +70,7 @@ class Planner:
                         free_hangar = free_hangars[0]
                         result.append(Action("deliver_to_hangar", [jig,free_hangar,trailer,line]))
                     # else, we need to free a hangar by moving its content to a free trailer
-                    else:
+                    else :
                         # if there is a free trailer, we select an arbitrary one
                         free_trailers = [ftrailer for ftrailer in self.problem.trailers.values() \
                                          if ftrailer.side == 'factory' and ftrailer.content is None]
@@ -83,10 +83,10 @@ class Planner:
                                 # and check there is a rack with sufficient space for that jig
                                 for rack in self.problem.racks.values():
                                     if rack.free_space(self.problem) >= jig_in_hangar.actual_size(self.problem):
-                                        # if so, we try freeing the hangar by moving its jig to the free trailer
-                                        result.append(Action("get_from_hangar", [jig_in_hangar, occupied_hangar, free_trailer]))
+                                        # if so, we try freeing the hagar by moving its jig to the free trailer
+                                        result.append(Action("get_from_hangar", [jig_in_hangar,occupied_hangar,free_trailer]))
                                         break # the availability of one rack is enough
-        return(result)
+        return(result)                            
         # Note: checking rack space availability is a look-ahead check
         # It is to avoid moving a jig to a trailer on which it will be stuck
         # because we can't move back an empty jig to the hangar, and the jig can't be moved to a rack.
@@ -124,8 +124,8 @@ class Planner:
                     # we will be able to reverse this move if needed in subsequent actions.
                     # So it only affectsplan length. The plan could maybe be post-processed to
                     # remove spurious moves.
-
-                    # we try to free another trailer than the one it's on.
+                    
+                    # we try to free another trailer than the one it's on. 
                     for other_trailer in [otrailer for otrailer in self.problem.trailers.values() \
                                           if otrailer.side == 'factory' and otrailer.content is not None \
                                           and otrailer.content != jig.name]:
@@ -134,9 +134,9 @@ class Planner:
                         for rack in self.problem.racks.values():
                             if rack.free_space(self.problem) >= jig_to_move.actual_size(self.problem) \
                                and self.problem.within_unscheduled_racks_limit(jig_to_move,rack):
-                                result.append(Action("put_down_rack",[jig_to_move,other_trailer,rack,'factory']))
+                                result.append(Action("put_down_rack",[jig_to_move,other_trailer,rack,'factory']))                               
         return(result)
-    
+
     def applicable_actions_deliver_jig_at_top_of_rack(self):
         """Return the list of Actions with the potential to progress one of the next jigs to 
            be delivered from the top of a rack to a trailer
@@ -152,7 +152,7 @@ class Planner:
         if self.problem.printing: print("applicable_actions_deliver_jig_at_top_of_rack")
         result = []
         # for any jig next to be delivered, located at the top (factory side) of a rack
-        for (line, jig) in self.next_undelivered_jigs():
+        for (line,jig) in self.next_undelivered_jigs():
             if jig.loc in self.problem.racks.keys():
                 rack = self.problem.racks[jig.loc]
                 if rack.jig_at_side('factory') == jig.name:
@@ -192,7 +192,7 @@ class Planner:
                                     result.append(Action("put_down_rack",[jig_to_move,occupied_trailer,other_rack,'factory']))
         return(result)
     
-    def applicable_actions_clear_jig_in_rack(self):
+    def applicable_actions_clear_jig_in_rack(self):  
         """Return the list of Actions with the potential to progress one of the next jigs to 
            be delivered from the middle of a rack by clearing the jigs that are in front of it
         applicable_actions_clear_jig_in_rack:  -> list[Action]
@@ -207,7 +207,7 @@ class Planner:
         """
         if self.problem.printing: print("applicable_actions_clear_jig_in_rack")
         result = []
-        # for any jig next to be delivered on a line, currently located on a rack, locate the 
+        # for any jig next to be delivered on a line, currently located on a rack, locate the
         # jig at the factory extremity (i.e. top) of a rack, if different.
         for (line,jig) in self.next_undelivered_jigs():
             if jig.loc in self.problem.racks.keys():
@@ -275,7 +275,7 @@ class Planner:
                            and self.problem.within_unscheduled_racks_limit(jig,rack):
                             result.append(Action("put_down_rack",[jig,trailer,rack,'beluga']))
         return(result)
-    
+
     def applicable_actions_move_jig_from_beluga_to_trailer(self):
         """Return the list of Actions with the potential to progress one of the next jigs to 
            be delivered from the currently processed beluga to a trailer
@@ -344,7 +344,7 @@ class Planner:
                                    and self.problem.within_unscheduled_racks_limit(jig_to_move,rack):
                                     result.append(Action("put_down_rack",[jig_to_move,occupied_trailer,rack,'beluga']))
         return(result)
-    
+
     def applicable_actions_switch_to_next_beluga(self):
         """Return the list containing the switch_to_next_beluga action iff the current Beluga 
            has finished processing and it is not the last flight. Return [] otherwise.
@@ -365,7 +365,7 @@ class Planner:
                         return(result)
             result.append(Action("switch_to_next_beluga",[]))
         return(result)
-    
+
     def applicable_actions_unload_next_jig_from_beluga(self):
         """Return the list of Actions with the potential to progress the unloading of the 
            next jig from the currently processed beluga onto a trailer
@@ -629,7 +629,7 @@ class Planner:
                                and self.problem.within_unscheduled_racks_limit(jig_to_move,rack):
                                 result.append(Action("put_down_rack",[jig_to_move,occupied_trailer,rack,'factory']))
         return(result)
-    
+
     def applicable_actions(self):
         """Return the set of Actions that could be applied next
         applicable_actions:  -> set[Action]
@@ -676,7 +676,7 @@ class Planner:
         if result:
             return(set(result))
         return(set())
-    
+
     def is_goal(self):
         """Return true iff the problem state is a goal state
         applicable_actions:  -> bool
@@ -732,19 +732,214 @@ class Planner:
     # End of non-used part
     ##========================================================================================
     
-    def bin_packing():
-        """
+
+    def bin_packing(self):
+        """Return and executes a plan suffix rearranging the jigs on the racks to minimise 
+           the number of free racks.
+        bin_packing:  -> list[str]
+        result:
+        - the plan only uses pickup and putdown actions. It applies the heuristic of picking 
+          up the largest jig from one of the extremities of a rack and putting it on a new 
+          non-empty rack where this results in the smallest amount of free space. 
+        changes:
+        - executes the plan, hence changese the positions of the jigs on the racks.
+        # Note: this is only used at the end of the global plan, and is kept only if this 
+        improves the score.
         """
         result = []
+        # directory mapping each side to one free trailer located at that side, if any.
+        free_trailer = dict()
+        for side in ['beluga','factory']:
+            for trailer in self.problem.trailers.values():
+                if trailer.content == None and trailer.side == side:
+                    free_trailer[side] = trailer
+                    break                
+        improvement_is_possible = True
+        # until we reach a fixpoint
+        while improvement_is_possible:
+            # recompute the jigs at extremities of racks at which there is a free trailer
+            extremity_jigs = []
+            for rack in self.problem.racks.values():
+                for side in free_trailer.keys():
+                    j = rack.jig_at_side(side)
+                    if j is not None and self.problem.jigs[j] not in extremity_jigs:
+                        extremity_jigs.append(self.problem.jigs[j])
+            if not extremity_jigs:
+                break
+            # sort them by increasing order of size
+            extremity_jigs.sort(key=lambda x: x.actual_size(self.problem))
+            # check whether we can improve the situation
+            improvement_is_possible = False
+            while extremity_jigs and not improvement_is_possible:
+                if self.problem.printing: print(str(list(map(lambda x: x.name,extremity_jigs))))
+                # pickup the next largest jig
+                jig = extremity_jigs.pop()                
+                origin_rack = self.problem.racks[jig.loc]
+                best_capacity = origin_rack.free_space(self.problem)
+                best_rack = origin_rack
+                if origin_rack.jig_at_side('beluga') == jig.name \
+                   and 'beluga' in free_trailer.keys():
+                    best_side = 'beluga'
+                elif origin_rack.jig_at_side('factory') == jig.name \
+                     and 'factory' in free_trailer.keys():
+                    best_side = 'factory'
+                else:
+                    raise Error()
+                if self.problem.printing: print("looking at jig: "+jig.name+" currently on rack "+origin_rack.name+" with spare capacity "+str(best_capacity))
+                # select the (different and non-empty) rack that results in the smallest
+                # possible spare capacity, if any
+                for rack in self.problem.racks.values():
+                    if rack != origin_rack and rack.jigs:
+                        spare_capacity = rack.free_space(self.problem) - jig.actual_size(self.problem)
+                        if spare_capacity >=0 and spare_capacity < best_capacity:
+                            best_capacity= spare_capacity
+                            best_rack = rack
+                            improvement_is_possible = True
+                            if self.problem.printing: print("improvement_possible:  move "+jig.name+" from "+origin_rack.name+" to "+best_rack.name+ " with spare capacity "+str(spare_capacity))
+            # if there is such a rack, make the move
+            if improvement_is_possible:
+                if self.problem.printing: print("I am moving "+jig.name+" from "+origin_rack.name+" to "+best_rack.name)
+                pickup = Action("pick_up_rack",[jig,free_trailer[best_side],origin_rack,best_side])
+                putdown = Action("put_down_rack",[jig,free_trailer[best_side],best_rack,best_side])
+                result.append(pickup)
+                result.append(putdown)
+                pickup.execute(self.problem)
+                putdown.execute(self.problem)
+            else:
+                if self.problem.printing: print("no improvement is possible")
+        # return the plan suffix
         return(result)
 
+    def random_walk(self,seed: int = config.seed,timeout: int = config.timeout,
+                    alpha: float = config.alpha, beta: float = config.beta):
+        """Return a plan obtained by random walk in the space of actions defined above
+        random_walk: int x int x real x real -> list[str x float] 
+        parameters:
+        - seed: seed for randomly selecting the action from the list of applicable ones
+        - timeout: timeout in sec for the random walk
+        - alpha, beta: the alpha and beta coefficients for the problem score computation
+        result:
+        - a tuple consisting of:
+        * the plan obtained by random walk + bin-packing suffix if beneficial
+        * the time to compute it
+        * the plan score
+        - raises OutOfTime if no valid plan could be found by the deadline
+        - raises NoPlanFound if a deadend is reached
+        - raises Error in case of internal error
+        """        
+        random.seed = seed
+        # numpy.random.seed = seed
+        plan = []
+        if self.problem.printing: print(self)
+        start_time = time.time()
+        # until a plan is found or an exception is reached
+        while True:
+            # if the goal is reached a plan has been found
+            if self.is_goal():
+                if self.problem.printing: print("plan found")
+                # remove the last switch_beluga_flight action
+                plan.pop()
+                # compute the plan prefix using bin packing and include it in the result
+                # iff it increases the plan score
+                score_before = self.problem.score(plan,alpha,beta)
+                full_plan = plan+self.bin_packing()                
+                score_after = self.problem.score(full_plan,alpha,beta)
+                delta_score = score_after - score_before
+                if delta_score > 0:
+                    return(full_plan,time.time()-start_time,score_after)
+                else:
+                    return(plan,time.time()-start_time,score_before)
+            else:
+                # otherwise if time is up, raise an OutOfTime exception
+                if time.time() - start_time > timeout:
+                    raise OutofTime()
+                # otherwise compute the list of possible next actions
+                actions = list(self.applicable_actions())
+                # and append a randomly selected one to the plan and execute it
+                if actions:
+                    selected_action = random.choice(tuple(actions))
+                    # selected_action = actions[numpy.random.choice(len(actions), p=numpy.array(self.probability_distribution(actions)))]
+                    plan.append(selected_action)
+                    selected_action.execute(self.problem)
+                # if no action is applicable, a deadend is reached and NoPlanFound is raised
+                else:
+                    if self.problem.printing: print(self)
+                    raise NoPlanFound()
 
+    def series_of_random_walks(self,max_nb_trials: int = config.max_nb_trials,
+                               optimise: bool = config.optimise,
+                               timeout: int = config.timeout,
+                               alpha: float = config.alpha,beta: float = config.beta):
+        """Return a plan for the problem obtained by a series of random walks in the space of 
+           actions defined above
+        series_of_random_walks: int x bool x int x float x float -> Tuple[Tuple[List[str],float,float],int,Problem]
+        parameters:
+        - max_nb_trials: maximum number of trials to perform
+        - optimise: true if we're optimising the plan score over all the trials, and 
+          false if we're returning the first plan found
+        - timeout: timeout in sec for the random walk
+        - alpha, beta: the alpha and beta coefficients for the problem score computation
+        result:
+        - a tuple consisting of:
+        a) the result of the random walk that led to the best plan, i.e.
+        * the (best) plan obtained by random walk + bin-packing suffix if beneficial
+        * the time to compute it
+        * the plan score
+        b) the number of trials after which this plan was found
+        c) the state at the end of the plan
+        - raises OutOfTime if no valid plan is found and a timeout is reached in most trials
+        - raises NoPlanFound if no valid plan is found and a deadend is reached in most trials
+        - raises Error in case of internal error
+        """        
+        seed = -1
+        # initialises the number of trials in which either type of exception is reached
+        nb_no_plan_found = 0
+        nb_out_of_time = 0
+        # initialises the result
+        best_plan = None
+        best_score = -math.inf
+        start_time = time.time()
+        best_prob = None
+        best_i = None
+        # perform the trials
+        for i in range(1,max_nb_trials+1):        
+            seed +=1
+            # if time.time() - start_time > 850:
+            #    break
+            try:                
+                # run a random walk on a copy of the problem
+                newprob = copy.deepcopy(self)
+                (rplan,rtime,rscore) = newprob.random_walk(seed,timeout,alpha,beta)
+                # update the best result if needed
+                plan = rplan
+                score = rscore
+                if score > best_score:
+                    best_plan = plan
+                    best_score = score
+                    best_prob = newprob
+                    best_i = i
+                # if we're not optimising and a plan has been found then return the result
+                if not optimise:
+                    return(((best_plan,time.time()-start_time,best_score),best_i,newprob))
+            # if applicable increment the counters of the two types of failures
+            except NoPlanFound:
+                 nb_no_plan_found +=1
+                 continue
+            except OutofTime:
+                 nb_out_of_time +=1
+                 continue
+        # otherwise continue to improve the plan and return the best one at the end
+        if best_score > -math.inf:
+            return((best_plan,time.time()-start_time, best_score),best_i,best_prob)
+        # or if no plan was ever found return the applicable failure type
+        elif nb_out_of_time > nb_no_plan_found:
+            raise OutofTime()
+        else:
+            raise NoPlanFound()
 
- 
-
-
-
-
-
-
-
+    
+    def print_plan(self,plan,file,json = config.json):
+        if json:
+            print(JS.dumps(list(map(lambda a: a.action2dict(), plan))),file=file)
+        else:
+            print("\n".join(map(lambda a: str(a),plan)),file=file)
