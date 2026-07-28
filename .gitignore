@@ -6,6 +6,13 @@ __pycache__/
 # C extensions
 *.so
 
+#apptainer
+*.sif
+
+#tests
+test
+examples
+
 # Distribution / packaging
 .Python
 build/

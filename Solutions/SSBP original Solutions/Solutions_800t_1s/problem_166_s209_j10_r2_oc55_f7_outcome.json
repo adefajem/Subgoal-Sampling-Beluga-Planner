@@ -1,0 +1,585 @@
+{
+    "plan_construction_time": 0.00023174285888671875,
+    "error_msg": null,
+    "plan": [
+        {
+            "name": "pick_up_rack",
+            "j": "jig0001",
+            "t": "factory_trailer_1",
+            "r": "rack01",
+            "s": "fside"
+        },
+        {
+            "name": "deliver_to_hangar",
+            "j": "jig0001",
+            "h": "hangar1",
+            "t": "factory_trailer_1",
+            "pl": "pl0"
+        },
+        {
+            "name": "pick_up_rack",
+            "j": "jig0002",
+            "t": "beluga_trailer_1",
+            "r": "rack00",
+            "s": "bside"
+        },
+        {
+            "name": "load_beluga",
+            "j": "jig0002",
+            "b": "beluga1",
+            "t": "beluga_trailer_1"
+        },
+        {
+            "name": "switch_to_next_beluga"
+        },
+        {
+            "name": "unload_beluga",
+            "j": "jig0003",
+            "b": "beluga2",
+            "t": "beluga_trailer_1"
+        },
+        {
+            "name": "unload_beluga",
+            "j": "jig0004",
+            "b": "beluga2",
+            "t": "beluga_trailer_2"
+        },
+        {
+            "name": "put_down_rack",
+            "j": "jig0003",
+            "t": "beluga_trailer_1",
+            "r": "rack00",
+            "s": "bside"
+        },
+        {
+            "name": "unload_beluga",
+            "j": "jig0005",
+            "b": "beluga2",
+            "t": "beluga_trailer_1"
+        },
+        {
+            "name": "put_down_rack",
+            "j": "jig0005",
+            "t": "beluga_trailer_1",
+            "r": "rack01",
+            "s": "bside"
+        },
+        {
+            "name": "pick_up_rack",
+            "j": "jig0005",
+            "t": "factory_trailer_1",
+            "r": "rack01",
+            "s": "fside"
+        },
+        {
+            "name": "deliver_to_hangar",
+            "j": "jig0005",
+            "h": "hangar2",
+            "t": "factory_trailer_1",
+            "pl": "pl0"
+        },
+        {
+            "name": "unload_beluga",
+            "j": "jig0006",
+            "b": "beluga2",
+            "t": "beluga_trailer_1"
+        },
+        {
+            "name": "put_down_rack",
+            "j": "jig0006",
+            "t": "beluga_trailer_1",
+            "r": "rack01",
+            "s": "bside"
+        },
+        {
+            "name": "get_from_hangar",
+            "j": "jig0001",
+            "h": "hangar1",
+            "t": "factory_trailer_1"
+        },
+        {
+            "name": "pick_up_rack",
+            "j": "jig0006",
+            "t": "factory_trailer_2",
+            "r": "rack01",
+            "s": "fside"
+        },
+        {
+            "name": "deliver_to_hangar",
+            "j": "jig0006",
+            "h": "hangar1",
+            "t": "factory_trailer_2",
+            "pl": "pl0"
+        },
+        {
+            "name": "get_from_hangar",
+            "j": "jig0005",
+            "h": "hangar2",
+            "t": "factory_trailer_2"
+        },
+        {
+            "name": "put_down_rack",
+            "j": "jig0001",
+            "t": "factory_trailer_1",
+            "r": "rack01",
+            "s": "fside"
+        },
+        {
+            "name": "pick_up_rack",
+            "j": "jig0003",
+            "t": "factory_trailer_1",
+            "r": "rack00",
+            "s": "fside"
+        },
+        {
+            "name": "deliver_to_hangar",
+            "j": "jig0003",
+            "h": "hangar2",
+            "t": "factory_trailer_1",
+            "pl": "pl0"
+        },
+        {
+            "name": "unload_beluga",
+            "j": "jig0007",
+            "b": "beluga2",
+            "t": "beluga_trailer_1"
+        },
+        {
+            "name": "put_down_rack",
+            "j": "jig0004",
+            "t": "beluga_trailer_2",
+            "r": "rack00",
+            "s": "bside"
+        },
+        {
+            "name": "unload_beluga",
+            "j": "jig0008",
+            "b": "beluga2",
+            "t": "beluga_trailer_2"
+        },
+        {
+            "name": "put_down_rack",
+            "j": "jig0008",
+            "t": "beluga_trailer_2",
+            "r": "rack00",
+            "s": "bside"
+        },
+        {
+            "name": "get_from_hangar",
+            "j": "jig0003",
+            "h": "hangar2",
+            "t": "factory_trailer_1"
+        },
+        {
+            "name": "put_down_rack",
+            "j": "jig0003",
+            "t": "factory_trailer_1",
+            "r": "rack01",
+            "s": "fside"
+        },
+        {
+            "name": "pick_up_rack",
+            "j": "jig0004",
+            "t": "factory_trailer_1",
+            "r": "rack00",
+            "s": "fside"
+        },
+        {
+            "name": "put_down_rack",
+            "j": "jig0005",
+            "t": "factory_trailer_2",
+            "r": "rack01",
+            "s": "fside"
+        },
+        {
+            "name": "pick_up_rack",
+            "j": "jig0008",
+            "t": "factory_trailer_2",
+            "r": "rack00",
+            "s": "fside"
+        },
+        {
+            "name": "deliver_to_hangar",
+            "j": "jig0008",
+            "h": "hangar2",
+            "t": "factory_trailer_2",
+            "pl": "pl0"
+        },
+        {
+            "name": "unload_beluga",
+            "j": "jig0009",
+            "b": "beluga2",
+            "t": "beluga_trailer_2"
+        },
+        {
+            "name": "put_down_rack",
+            "j": "jig0009",
+            "t": "beluga_trailer_2",
+            "r": "rack00",
+            "s": "bside"
+        },
+        {
+            "name": "get_from_hangar",
+            "j": "jig0008",
+            "h": "hangar2",
+            "t": "factory_trailer_2"
+        },
+        {
+            "name": "put_down_rack",
+            "j": "jig0008",
+            "t": "factory_trailer_2",
+            "r": "rack01",
+            "s": "fside"
+        },
+        {
+            "name": "pick_up_rack",
+            "j": "jig0009",
+            "t": "factory_trailer_2",
+            "r": "rack00",
+            "s": "fside"
+        },
+        {
+            "name": "deliver_to_hangar",
+            "j": "jig0009",
+            "h": "hangar2",
+            "t": "factory_trailer_2",
+            "pl": "pl0"
+        },
+        {
+            "name": "get_from_hangar",
+            "j": "jig0006",
+            "h": "hangar1",
+            "t": "factory_trailer_2"
+        },
+        {
+            "name": "deliver_to_hangar",
+            "j": "jig0004",
+            "h": "hangar1",
+            "t": "factory_trailer_1",
+            "pl": "pl0"
+        },
+        {
+            "name": "put_down_rack",
+            "j": "jig0007",
+            "t": "beluga_trailer_1",
+            "r": "rack00",
+            "s": "bside"
+        },
+        {
+            "name": "get_from_hangar",
+            "j": "jig0004",
+            "h": "hangar1",
+            "t": "factory_trailer_1"
+        },
+        {
+            "name": "put_down_rack",
+            "j": "jig0006",
+            "t": "factory_trailer_2",
+            "r": "rack01",
+            "s": "fside"
+        },
+        {
+            "name": "pick_up_rack",
+            "j": "jig0007",
+            "t": "factory_trailer_2",
+            "r": "rack00",
+            "s": "fside"
+        },
+        {
+            "name": "deliver_to_hangar",
+            "j": "jig0007",
+            "h": "hangar1",
+            "t": "factory_trailer_2",
+            "pl": "pl0"
+        },
+        {
+            "name": "switch_to_next_beluga"
+        },
+        {
+            "name": "pick_up_rack",
+            "j": "jig0001",
+            "t": "beluga_trailer_1",
+            "r": "rack01",
+            "s": "bside"
+        },
+        {
+            "name": "pick_up_rack",
+            "j": "jig0003",
+            "t": "beluga_trailer_2",
+            "r": "rack01",
+            "s": "bside"
+        },
+        {
+            "name": "load_beluga",
+            "j": "jig0003",
+            "b": "beluga3",
+            "t": "beluga_trailer_2"
+        },
+        {
+            "name": "pick_up_rack",
+            "j": "jig0005",
+            "t": "beluga_trailer_2",
+            "r": "rack01",
+            "s": "bside"
+        },
+        {
+            "name": "load_beluga",
+            "j": "jig0005",
+            "b": "beluga3",
+            "t": "beluga_trailer_2"
+        },
+        {
+            "name": "switch_to_next_beluga"
+        },
+        {
+            "name": "pick_up_rack",
+            "j": "jig0008",
+            "t": "beluga_trailer_2",
+            "r": "rack01",
+            "s": "bside"
+        },
+        {
+            "name": "load_beluga",
+            "j": "jig0008",
+            "b": "beluga4",
+            "t": "beluga_trailer_2"
+        },
+        {
+            "name": "pick_up_rack",
+            "j": "jig0006",
+            "t": "beluga_trailer_2",
+            "r": "rack01",
+            "s": "bside"
+        },
+        {
+            "name": "load_beluga",
+            "j": "jig0006",
+            "b": "beluga4",
+            "t": "beluga_trailer_2"
+        },
+        {
+            "name": "put_down_rack",
+            "j": "jig0004",
+            "t": "factory_trailer_1",
+            "r": "rack00",
+            "s": "fside"
+        },
+        {
+            "name": "pick_up_rack",
+            "j": "jig0004",
+            "t": "beluga_trailer_2",
+            "r": "rack00",
+            "s": "bside"
+        },
+        {
+            "name": "load_beluga",
+            "j": "jig0004",
+            "b": "beluga4",
+            "t": "beluga_trailer_2"
+        },
+        {
+            "name": "switch_to_next_beluga"
+        },
+        {
+            "name": "load_beluga",
+            "j": "jig0001",
+            "b": "beluga5",
+            "t": "beluga_trailer_1"
+        },
+        {
+            "name": "switch_to_next_beluga"
+        },
+        {
+            "name": "unload_beluga",
+            "j": "jig0010",
+            "b": "beluga6",
+            "t": "beluga_trailer_1"
+        },
+        {
+            "name": "put_down_rack",
+            "j": "jig0010",
+            "t": "beluga_trailer_1",
+            "r": "rack01",
+            "s": "bside"
+        },
+        {
+            "name": "get_from_hangar",
+            "j": "jig0009",
+            "h": "hangar2",
+            "t": "factory_trailer_1"
+        },
+        {
+            "name": "pick_up_rack",
+            "j": "jig0010",
+            "t": "factory_trailer_2",
+            "r": "rack01",
+            "s": "fside"
+        },
+        {
+            "name": "deliver_to_hangar",
+            "j": "jig0010",
+            "h": "hangar2",
+            "t": "factory_trailer_2",
+            "pl": "pl0"
+        },
+        {
+            "name": "put_down_rack",
+            "j": "jig0009",
+            "t": "factory_trailer_1",
+            "r": "rack00",
+            "s": "fside"
+        },
+        {
+            "name": "pick_up_rack",
+            "j": "jig0009",
+            "t": "beluga_trailer_1",
+            "r": "rack00",
+            "s": "bside"
+        },
+        {
+            "name": "load_beluga",
+            "j": "jig0009",
+            "b": "beluga6",
+            "t": "beluga_trailer_1"
+        },
+        {
+            "name": "get_from_hangar",
+            "j": "jig0007",
+            "h": "hangar1",
+            "t": "factory_trailer_1"
+        },
+        {
+            "name": "put_down_rack",
+            "j": "jig0007",
+            "t": "factory_trailer_1",
+            "r": "rack01",
+            "s": "fside"
+        },
+        {
+            "name": "pick_up_rack",
+            "j": "jig0007",
+            "t": "beluga_trailer_1",
+            "r": "rack01",
+            "s": "bside"
+        },
+        {
+            "name": "load_beluga",
+            "j": "jig0007",
+            "b": "beluga6",
+            "t": "beluga_trailer_1"
+        },
+        {
+            "name": "switch_to_next_beluga"
+        },
+        {
+            "name": "get_from_hangar",
+            "j": "jig0010",
+            "h": "hangar2",
+            "t": "factory_trailer_1"
+        },
+        {
+            "name": "put_down_rack",
+            "j": "jig0010",
+            "t": "factory_trailer_1",
+            "r": "rack01",
+            "s": "fside"
+        },
+        {
+            "name": "pick_up_rack",
+            "j": "jig0010",
+            "t": "beluga_trailer_1",
+            "r": "rack01",
+            "s": "bside"
+        },
+        {
+            "name": "load_beluga",
+            "j": "jig0010",
+            "b": "beluga7",
+            "t": "beluga_trailer_1"
+        }
+    ],
+    "final_state": {
+        "current_beluga": "beluga7",
+        "last_belugas": [
+            "beluga1",
+            "beluga2",
+            "beluga3",
+            "beluga4",
+            "beluga5",
+            "beluga6",
+            "beluga7"
+        ],
+        "beluga_contents": [
+            "jig0010"
+        ],
+        "production_line_deliveries": {
+            "pl0": [
+                "jig0001",
+                "jig0005",
+                "jig0006",
+                "jig0003",
+                "jig0008",
+                "jig0009",
+                "jig0004",
+                "jig0007",
+                "jig0010"
+            ]
+        },
+        "rack_contents": {
+            "rack00": [],
+            "rack01": []
+        },
+        "trailer_load": {
+            "beluga_trailer_1": null,
+            "beluga_trailer_2": null,
+            "factory_trailer_1": null,
+            "factory_trailer_2": null
+        },
+        "jig_empty": {
+            "jig0001": true,
+            "jig0002": true,
+            "jig0003": true,
+            "jig0004": true,
+            "jig0005": true,
+            "jig0006": true,
+            "jig0007": true,
+            "jig0008": true,
+            "jig0009": true,
+            "jig0010": true
+        },
+        "trailer_location": {
+            "beluga_trailer_1": [
+                "beluga",
+                null
+            ],
+            "beluga_trailer_2": [
+                "beluga",
+                null
+            ],
+            "factory_trailer_1": [
+                "rack01",
+                "fside"
+            ],
+            "factory_trailer_2": [
+                "hangar2",
+                null
+            ]
+        },
+        "hangar_host": {
+            "hangar1": null,
+            "hangar2": null
+        }
+    },
+    "final_step": 78,
+    "goal_reached": true,
+    "abrupt_plan_end": false,
+    "invalid_plan": false,
+    "time_limit_reached": false,
+    "step_limit_reached": true,
+    "free_racks": 2,
+    "score": {
+        "value": 0.42884202555651935,
+        "alpha": 0.1,
+        "beta": 0.1
+    }
+}

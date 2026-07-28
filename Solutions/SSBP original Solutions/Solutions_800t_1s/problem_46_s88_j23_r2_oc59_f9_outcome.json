@@ -1,0 +1,88 @@
+{
+    "plan_construction_time": 4.649162292480469e-05,
+    "error_msg": null,
+    "plan": [],
+    "final_state": {
+        "current_beluga": "beluga1",
+        "last_belugas": [
+            "beluga1"
+        ],
+        "beluga_contents": [
+            "jig0005"
+        ],
+        "production_line_deliveries": {
+            "pl0": [],
+            "pl1": []
+        },
+        "rack_contents": {
+            "rack00": [
+                "jig0002",
+                "jig0001",
+                "jig0004"
+            ],
+            "rack01": [
+                "jig0003"
+            ]
+        },
+        "trailer_load": {
+            "beluga_trailer_1": null,
+            "factory_trailer_1": null,
+            "factory_trailer_2": null
+        },
+        "jig_empty": {
+            "jig0001": true,
+            "jig0002": true,
+            "jig0003": true,
+            "jig0004": false,
+            "jig0005": false,
+            "jig0006": false,
+            "jig0007": false,
+            "jig0008": false,
+            "jig0009": false,
+            "jig0010": false,
+            "jig0011": false,
+            "jig0012": false,
+            "jig0013": false,
+            "jig0014": false,
+            "jig0015": false,
+            "jig0016": false,
+            "jig0017": false,
+            "jig0018": false,
+            "jig0019": false,
+            "jig0020": false,
+            "jig0021": false,
+            "jig0022": false,
+            "jig0023": false
+        },
+        "trailer_location": {
+            "beluga_trailer_1": [
+                "beluga",
+                null
+            ],
+            "factory_trailer_1": [
+                "hangar",
+                null
+            ],
+            "factory_trailer_2": [
+                "hangar",
+                null
+            ]
+        },
+        "hangar_host": {
+            "hangar1": null,
+            "hangar2": null
+        }
+    },
+    "final_step": 0,
+    "goal_reached": false,
+    "abrupt_plan_end": true,
+    "invalid_plan": false,
+    "time_limit_reached": false,
+    "step_limit_reached": true,
+    "free_racks": 0,
+    "score": {
+        "value": 0.0,
+        "alpha": 0.1,
+        "beta": 0.1
+    }
+}

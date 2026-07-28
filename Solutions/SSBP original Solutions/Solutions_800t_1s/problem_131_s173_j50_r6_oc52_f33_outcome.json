@@ -1,0 +1,121 @@
+{
+    "plan_construction_time": 4.4345855712890625e-05,
+    "error_msg": null,
+    "plan": [],
+    "final_state": {
+        "current_beluga": "beluga1",
+        "last_belugas": [
+            "beluga1"
+        ],
+        "beluga_contents": [
+            "jig0005"
+        ],
+        "production_line_deliveries": {
+            "pl0": [],
+            "pl1": []
+        },
+        "rack_contents": {
+            "rack00": [],
+            "rack01": [
+                "jig0004"
+            ],
+            "rack02": [
+                "jig0002"
+            ],
+            "rack03": [],
+            "rack04": [
+                "jig0003"
+            ],
+            "rack05": [
+                "jig0001"
+            ]
+        },
+        "trailer_load": {
+            "beluga_trailer_1": null,
+            "factory_trailer_1": null,
+            "factory_trailer_2": null
+        },
+        "jig_empty": {
+            "jig0001": false,
+            "jig0002": true,
+            "jig0003": false,
+            "jig0004": false,
+            "jig0005": false,
+            "jig0006": false,
+            "jig0007": false,
+            "jig0008": false,
+            "jig0009": false,
+            "jig0010": false,
+            "jig0011": false,
+            "jig0012": false,
+            "jig0013": false,
+            "jig0014": false,
+            "jig0015": false,
+            "jig0016": false,
+            "jig0017": false,
+            "jig0018": false,
+            "jig0019": false,
+            "jig0020": false,
+            "jig0021": false,
+            "jig0022": false,
+            "jig0023": false,
+            "jig0024": false,
+            "jig0025": false,
+            "jig0026": false,
+            "jig0027": false,
+            "jig0028": false,
+            "jig0029": false,
+            "jig0030": false,
+            "jig0031": false,
+            "jig0032": false,
+            "jig0033": false,
+            "jig0034": false,
+            "jig0035": false,
+            "jig0036": false,
+            "jig0037": false,
+            "jig0038": false,
+            "jig0039": false,
+            "jig0040": false,
+            "jig0041": false,
+            "jig0042": false,
+            "jig0043": false,
+            "jig0044": false,
+            "jig0045": false,
+            "jig0046": false,
+            "jig0047": false,
+            "jig0048": false,
+            "jig0049": false,
+            "jig0050": false
+        },
+        "trailer_location": {
+            "beluga_trailer_1": [
+                "beluga",
+                null
+            ],
+            "factory_trailer_1": [
+                "hangar",
+                null
+            ],
+            "factory_trailer_2": [
+                "hangar",
+                null
+            ]
+        },
+        "hangar_host": {
+            "hangar1": null,
+            "hangar2": null
+        }
+    },
+    "final_step": 0,
+    "goal_reached": false,
+    "abrupt_plan_end": true,
+    "invalid_plan": false,
+    "time_limit_reached": false,
+    "step_limit_reached": true,
+    "free_racks": 2,
+    "score": {
+        "value": 0.0,
+        "alpha": 0.1,
+        "beta": 0.1
+    }
+}

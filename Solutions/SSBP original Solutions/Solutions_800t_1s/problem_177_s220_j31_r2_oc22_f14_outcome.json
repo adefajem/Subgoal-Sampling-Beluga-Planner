@@ -1,0 +1,103 @@
+{
+    "plan_construction_time": 5.316734313964844e-05,
+    "error_msg": null,
+    "plan": [],
+    "final_state": {
+        "current_beluga": "beluga1",
+        "last_belugas": [
+            "beluga1"
+        ],
+        "beluga_contents": [
+            "jig0003",
+            "jig0005",
+            "jig0004"
+        ],
+        "production_line_deliveries": {
+            "pl0": [],
+            "pl1": [],
+            "pl2": []
+        },
+        "rack_contents": {
+            "rack00": [
+                "jig0002"
+            ],
+            "rack01": [
+                "jig0001"
+            ]
+        },
+        "trailer_load": {
+            "beluga_trailer_1": null,
+            "beluga_trailer_2": null,
+            "beluga_trailer_3": null,
+            "factory_trailer_1": null
+        },
+        "jig_empty": {
+            "jig0001": false,
+            "jig0002": true,
+            "jig0003": false,
+            "jig0004": false,
+            "jig0005": false,
+            "jig0006": false,
+            "jig0007": false,
+            "jig0008": false,
+            "jig0009": false,
+            "jig0010": false,
+            "jig0011": false,
+            "jig0012": false,
+            "jig0013": false,
+            "jig0014": false,
+            "jig0015": false,
+            "jig0016": false,
+            "jig0017": false,
+            "jig0018": false,
+            "jig0019": false,
+            "jig0020": false,
+            "jig0021": false,
+            "jig0022": false,
+            "jig0023": false,
+            "jig0024": false,
+            "jig0025": false,
+            "jig0026": false,
+            "jig0027": false,
+            "jig0028": false,
+            "jig0029": false,
+            "jig0030": false,
+            "jig0031": false
+        },
+        "trailer_location": {
+            "beluga_trailer_1": [
+                "beluga",
+                null
+            ],
+            "beluga_trailer_2": [
+                "beluga",
+                null
+            ],
+            "beluga_trailer_3": [
+                "beluga",
+                null
+            ],
+            "factory_trailer_1": [
+                "hangar",
+                null
+            ]
+        },
+        "hangar_host": {
+            "hangar1": null,
+            "hangar2": null,
+            "hangar3": null
+        }
+    },
+    "final_step": 0,
+    "goal_reached": false,
+    "abrupt_plan_end": true,
+    "invalid_plan": false,
+    "time_limit_reached": false,
+    "step_limit_reached": true,
+    "free_racks": 0,
+    "score": {
+        "value": 0.0,
+        "alpha": 0.1,
+        "beta": 0.1
+    }
+}
